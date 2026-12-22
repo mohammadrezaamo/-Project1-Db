@@ -1,0 +1,15 @@
+SELECT
+    publishers.publisher AS publisher_name,
+    COUNT(books.id) AS book_count,
+    SUM(books.pages) AS total_pages,
+    MAX(books.pages) AS maximum_pages
+FROM publishers
+JOIN books
+    ON publishers.id = books.publisher_id
+WHERE books.pages > 190
+GROUP BY publishers.id
+HAVING COUNT(books.id) >= 3
+ORDER BY
+    total_pages DESC,
+    publishers.id ASC
+LIMIT 12;

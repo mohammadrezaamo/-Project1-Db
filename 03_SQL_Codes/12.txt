@@ -1,0 +1,36 @@
+SELECT
+    publishers.publisher AS publisher_name,
+    COUNT(books.id) AS total_books,
+    SUM(
+        CASE
+            WHEN books.id IN (
+                SELECT book_id
+                FROM translated
+            )
+            THEN 1
+            ELSE 0
+        END
+    ) AS translated_books,
+    AVG(books.pages) AS average_pages,
+    (
+        SELECT AVG(ratings.rating)
+        FROM ratings
+        JOIN books AS rated_books
+            ON ratings.book_id = rated_books.id
+        WHERE rated_books.publisher_id = publishers.id
+            AND rated_books.year >= 2018
+    ) AS average_rating
+FROM publishers
+JOIN books
+    ON publishers.id = books.publisher_id
+WHERE books.year >= 2018
+GROUP BY publishers.id
+HAVING COUNT(books.id) >= 3
+    AND translated_books >= 1
+    AND AVG(books.pages) > 190
+    AND average_rating >= 3.3
+ORDER BY
+    translated_books DESC,
+    average_rating DESC,
+    publishers.id ASC
+LIMIT 12;

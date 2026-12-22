@@ -1,0 +1,46 @@
+CREATE TABLE student_books_6372 (
+    id INTEGER PRIMARY KEY,
+    book_id INTEGER NOT NULL,
+    student_number TEXT NOT NULL,
+    average_rating REAL NOT NULL
+        CHECK (average_rating BETWEEN 0 AND 5),
+    FOREIGN KEY (book_id) REFERENCES books(id),
+    UNIQUE (book_id, student_number)
+);
+
+INSERT INTO student_books_6372 (
+    book_id,
+    student_number,
+    average_rating
+)
+SELECT
+    books.id,
+    '0250166372',
+    AVG(ratings.rating)
+FROM books
+JOIN ratings
+    ON books.id = ratings.book_id
+WHERE books.pages > 190
+GROUP BY books.id
+HAVING AVG(ratings.rating) >= 3.3
+ORDER BY
+    AVG(ratings.rating) DESC,
+    books.id ASC
+LIMIT 12;
+
+DELETE FROM student_books_6372
+WHERE book_id IN (
+    SELECT id
+    FROM books
+    WHERE year < 2018
+);
+
+SELECT
+    books.title,
+    student_books_6372.average_rating
+FROM student_books_6372
+JOIN books
+    ON student_books_6372.book_id = books.id
+ORDER BY
+    student_books_6372.average_rating DESC,
+    books.id ASC;

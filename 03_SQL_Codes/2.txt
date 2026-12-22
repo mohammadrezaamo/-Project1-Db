@@ -1,0 +1,16 @@
+SELECT
+    authors.name AS author_name,
+    COUNT(books.id) AS book_count,
+    ROUND(AVG(books.pages), 2) AS average_pages
+FROM authors
+JOIN authored
+    ON authors.id = authored.author_id
+JOIN books
+    ON authored.book_id = books.id
+WHERE books.year >= 2018
+GROUP BY authors.id
+HAVING COUNT(books.id) >= 3
+ORDER BY
+    book_count DESC,
+    authors.id ASC
+LIMIT 12;

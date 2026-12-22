@@ -1,0 +1,11 @@
+*.db-journal
+*.db-wal
+*.db-shm
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+*.bak
+*.zip
+*.rar
+*.7z

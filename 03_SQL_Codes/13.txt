@@ -1,0 +1,36 @@
+SELECT
+    person_name,
+    authored_books,
+    translated_books,
+    authored_books + translated_books AS total_books
+FROM (
+    SELECT
+        authors.name AS person_name,
+
+        (
+            SELECT COUNT(DISTINCT books.id)
+            FROM authored
+            JOIN books
+                ON authored.book_id = books.id
+            WHERE authored.author_id = authors.id
+                AND books.pages > 190
+        ) AS authored_books,
+
+        (
+            SELECT COUNT(DISTINCT books.id)
+            FROM translated
+            JOIN books
+                ON translated.book_id = books.id
+            WHERE translated.translator_id = translators.id
+                AND books.pages > 190
+        ) AS translated_books,
+
+        authors.id AS author_id,
+        translators.id AS translator_id
+
+    FROM authors
+    JOIN translators
+        ON authors.name = translators.name
+)
+WHERE authored_books + translated_books >= 3
+ORDER BY author_id ASC, translator_id ASC;

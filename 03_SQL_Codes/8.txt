@@ -1,0 +1,30 @@
+CREATE TABLE collections (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    accession_number TEXT NOT NULL UNIQUE,
+    acquired NUMERIC
+);
+
+CREATE TABLE artists (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL
+);
+
+CREATE TABLE created (
+    artist_id INTEGER,
+    collection_id INTEGER,
+    PRIMARY KEY (artist_id, collection_id),
+    FOREIGN KEY (artist_id) REFERENCES artists(id),
+    FOREIGN KEY (collection_id) REFERENCES collections(id)
+);
+-------------------------------------------------------------
+INSERT INTO collections (title, accession_number, acquired)
+VALUES ('Student Artwork 6372', 'ST-6372', NULL);
+
+UPDATE collections
+SET acquired = '2018-01-01'
+WHERE accession_number = 'ST-6372';
+
+SELECT *
+FROM collections
+WHERE accession_number = 'ST-6372';

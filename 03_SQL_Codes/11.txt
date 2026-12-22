@@ -1,0 +1,24 @@
+SELECT
+    authors.name AS author_name,
+    COUNT(books.id) AS book_count
+FROM authors
+JOIN authored
+    ON authors.id = authored.author_id
+JOIN books
+    ON authored.book_id = books.id
+WHERE books.year >= 2018
+GROUP BY authors.id
+HAVING COUNT(books.id) >= 3
+    AND COUNT(books.id) = SUM(
+        CASE
+            WHEN books.id IN (
+                SELECT book_id
+                FROM ratings
+                GROUP BY book_id
+                HAVING AVG(rating) >= 3.3
+            )
+            THEN 1
+            ELSE 0
+        END
+    )
+ORDER BY authors.id ASC;

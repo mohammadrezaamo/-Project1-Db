@@ -1,0 +1,17 @@
+SELECT
+    books.title,
+    publishers.publisher AS publisher_name,
+    books.pages,
+    books.year
+FROM books
+JOIN publishers
+    ON books.publisher_id = publishers.id
+LEFT JOIN translated
+    ON books.id = translated.book_id
+WHERE translated.book_id IS NULL
+    AND books.pages >= 190
+    AND books.year >= 2018
+ORDER BY
+    books.pages DESC,
+    books.id ASC
+LIMIT 12;

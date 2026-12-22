@@ -1,0 +1,17 @@
+SELECT
+    books.title,
+    books.year,
+    books.pages,
+    AVG(ratings.rating) AS average_rating
+FROM books
+JOIN ratings
+    ON books.id = ratings.book_id
+WHERE books.year >= 2018
+    AND books.pages > 190
+GROUP BY books.id
+HAVING AVG(ratings.rating) >= 3.3
+ORDER BY
+    average_rating DESC,
+    books.pages ASC,
+    books.id ASC
+LIMIT 12;

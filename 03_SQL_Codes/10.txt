@@ -1,0 +1,23 @@
+SELECT
+    translators.name AS translator_name,
+    COUNT(books.id) AS successful_books,
+    SUM(books.pages) AS total_pages
+FROM translators
+JOIN translated
+    ON translators.id = translated.translator_id
+JOIN books
+    ON translated.book_id = books.id
+WHERE books.pages > 190
+    AND books.id IN (
+        SELECT book_id
+        FROM ratings
+        GROUP BY book_id
+        HAVING AVG(rating) >= 3.3
+    )
+GROUP BY translators.id
+HAVING COUNT(books.id) >= 3
+ORDER BY
+    successful_books DESC,
+    total_pages DESC,
+    translators.id ASC
+LIMIT 12;

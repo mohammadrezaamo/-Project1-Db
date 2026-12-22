@@ -1,0 +1,63 @@
+-- Create the artist
+INSERT INTO artists (name)
+VALUES ('Artist 6372');
+
+
+-- Create two artworks
+INSERT INTO collections (title, accession_number, acquired)
+VALUES
+    ('Artwork 6372-A', 'ST-6372-A', '2018-01-01'),
+    ('Artwork 6372-B', 'ST-6372-B', NULL);
+
+
+-- Associate both artworks with the artist
+INSERT INTO created (artist_id, collection_id)
+SELECT
+    artists.id,
+    collections.id
+FROM artists
+CROSS JOIN collections
+WHERE artists.name = 'Artist 6372'
+    AND collections.accession_number IN (
+        'ST-6372-A',
+        'ST-6372-B'
+    );
+
+
+-- Remove the relationship with artwork B
+DELETE FROM created
+WHERE artist_id = (
+    SELECT id
+    FROM artists
+    WHERE name = 'Artist 6372'
+)
+AND collection_id = (
+    SELECT id
+    FROM collections
+    WHERE accession_number = 'ST-6372-B'
+);
+
+
+-- Display artist name and artwork count
+SELECT
+    artists.name AS artist_name,
+    COUNT(created.collection_id) AS artwork_count
+FROM artists
+LEFT JOIN created
+    ON artists.id = created.artist_id
+WHERE artists.name = 'Artist 6372'
+GROUP BY artists.id;
+
+
+-- Remove remaining relationships
+DELETE FROM created
+WHERE artist_id = (
+    SELECT id
+    FROM artists
+    WHERE name = 'Artist 6372'
+);
+
+
+-- Delete the artist
+DELETE FROM artists
+WHERE name = 'Artist 6372';

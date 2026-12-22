@@ -1,0 +1,16 @@
+SELECT
+    translators.name AS translator_name,
+    COUNT(books.id) AS translated_books,
+    AVG(books.pages) AS average_pages
+FROM translators
+JOIN translated
+    ON translators.id = translated.translator_id
+JOIN books
+    ON translated.book_id = books.id
+WHERE books.year >= 2018
+GROUP BY translators.id
+HAVING COUNT(books.id) >= 3
+    AND AVG(books.pages) > 190
+ORDER BY
+    average_pages DESC,
+    translators.id ASC;
